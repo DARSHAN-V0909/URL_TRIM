@@ -1,0 +1,19 @@
+<header class="navbar">
+  <div class="nav-inner">
+    <a routerLink="/" class="brand">Shortify</a>
+    <nav class="nav-links">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Shorten
+      </a>
+      <a routerLink="/stats" routerLinkActive="active">Stats</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

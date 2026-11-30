@@ -1,0 +1,64 @@
+<section class="card">
+  <h1>Link Statistics</h1>
+  <p class="subtitle">
+    Enter a short code (e.g. <code>abc1234</code>) to check its click count and destination.
+  </p>
+
+  <form (ngSubmit)="lookup()" class="lookup-form" novalidate>
+    <div class="input-row">
+      <input
+        name="shortCode"
+        type="text"
+        [(ngModel)]="shortCode"
+        placeholder="Enter short code"
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Checking...' : 'Check Stats' }}
+      </button>
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+  </form>
+
+  @if (stats(); as data) {
+    <div class="stats-grid">
+      <div class="stat-tile">
+        <span class="stat-label">Total Clicks</span>
+        <span class="stat-value">{{ data.visit_count }}</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">Short Code</span>
+        <span class="stat-value code">{{ data.short_code }}</span>
+      </div>
+      <div class="stat-tile full-width">
+        <span class="stat-label">Short URL</span>
+        <a
+          [href]="getShortUrl(data.short_code)"
+          target="_blank"
+          rel="noopener"
+          class="stat-link"
+        >
+          {{ getShortUrl(data.short_code) }}
+        </a>
+      </div>
+      <div class="stat-tile full-width">
+        <span class="stat-label">Destination URL</span>
+        <a
+          [href]="data.original_url"
+          target="_blank"
+          rel="noopener"
+          class="stat-link"
+        >
+          {{ data.original_url }}
+        </a>
+      </div>
+      <div class="stat-tile full-width">
+        <span class="stat-label">Created At</span>
+        <span>{{ data.created_at | date: 'medium' }}</span>
+      </div>
+    </div>
+  }
+</section>

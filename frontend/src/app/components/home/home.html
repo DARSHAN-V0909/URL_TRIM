@@ -1,0 +1,103 @@
+<section class="card">
+  <h1>Shorten a URL</h1>
+  <p class="subtitle">
+    Paste a long link below to generate a clean, shareable short URL.
+  </p>
+
+  <form (ngSubmit)="onSubmit()" class="shorten-form" novalidate>
+    <div class="field">
+      <label for="longUrl">Destination URL</label>
+      <input
+        id="longUrl"
+        name="longUrl"
+        type="url"
+        [(ngModel)]="longUrl"
+        placeholder="https://example.com/very/long/path"
+        required
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="field">
+      <label for="customCode">
+        Custom short code <span class="optional">(optional, 3–20 alphanumeric chars)</span>
+      </label>
+      <input
+        id="customCode"
+        name="customCode"
+        type="text"
+        [(ngModel)]="customCode"
+        placeholder="e.g. mylink2026"
+        maxlength="20"
+        autocomplete="off"
+      />
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+
+    <button type="submit" class="btn-primary" [disabled]="loading()">
+      {{ loading() ? 'Shortening...' : 'Shorten URL' }}
+    </button>
+  </form>
+
+  @if (result(); as res) {
+    <div class="result-box">
+      <div class="result-label">Your short link is ready</div>
+      <div class="result-row">
+        <a [href]="res.short_url" target="_blank" rel="noopener" class="short-link">
+          {{ res.short_url }}
+        </a>
+        <div class="result-actions">
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="copyToClipboard(res.short_url)"
+          >
+            {{ copied() ? 'Copied!' : 'Copy' }}
+          </button>
+          <a
+            [routerLink]="['/stats']"
+            [queryParams]="{ code: res.short_code }"
+            class="btn-link"
+          >
+            View Stats
+          </a>
+        </div>
+      </div>
+      <div class="original-preview" title="{{ res.original_url }}">
+        Redirects to: {{ res.original_url }}
+      </div>
+    </div>
+  }
+</section>
+
+@if (history().length > 0) {
+  <section class="card history-card">
+    <div class="history-header">
+      <h2>Recent Links</h2>
+      <button type="button" class="btn-text" (click)="clearHistory()">Clear</button>
+    </div>
+
+    <ul class="history-list">
+      @for (item of history(); track item.short_code) {
+        <li class="history-item">
+          <div class="history-urls">
+            <a [href]="item.short_url" target="_blank" rel="noopener" class="short-link">
+              {{ item.short_url }}
+            </a>
+            <span class="original-preview">{{ item.original_url }}</span>
+          </div>
+          <a
+            [routerLink]="['/stats']"
+            [queryParams]="{ code: item.short_code }"
+            class="btn-link"
+          >
+            Stats
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
